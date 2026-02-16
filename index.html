@@ -1,0 +1,515 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Магическая Дуэль на Двоих</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0b0b1a;
+      --card: #181830;
+      --accent: #ffcc4d;
+      --accent2: #7f5dff;
+      --text: #f5f5ff;
+      --muted: #a0a0c0;
+      --danger: #ff5d7a;
+      --success: #4cd964;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #262654 0, #050510 55%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 12px;
+    }
+    .card {
+      background: linear-gradient(145deg, #15152a, #1f1f3d);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    input, textarea, button, select {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(5,5,20,0.9);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 1px rgba(127,93,255,0.4);
+    }
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    .row > div { flex: 1; }
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: none;
+      margin-top: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #120f1f;
+      background: linear-gradient(135deg, var(--accent), #ff9f4d);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+      filter: brightness(0.95);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #7f5dff, #4dd2ff);
+      color: #0b0b1a;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #ff5d7a, #ff9f9f);
+      color: #1a0b0b;
+    }
+    .section-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+    .players {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .player-card {
+      flex: 1;
+      background: radial-gradient(circle at top, #2a2a55 0, #141428 60%);
+      border-radius: 12px;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .player-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .player-school {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .hp-bar-wrap {
+      background: rgba(0,0,0,0.4);
+      border-radius: 999px;
+      overflow: hidden;
+      height: 10px;
+      margin-top: 4px;
+    }
+    .hp-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--success), #ffe66d);
+      transition: width 0.2s ease;
+    }
+    .hp-text {
+      font-size: 0.75rem;
+      margin-top: 2px;
+      color: var(--muted);
+    }
+    .turn-indicator {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--accent);
+    }
+    .turn-indicator.active {
+      background: rgba(255,204,77,0.18);
+      color: var(--accent);
+      border: 1px solid rgba(255,204,77,0.6);
+    }
+    .log {
+      margin-top: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+      font-size: 0.85rem;
+    }
+    .log-entry {
+      margin-bottom: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .log-entry strong {
+      color: var(--accent);
+    }
+    .log-entry.system {
+      color: var(--muted);
+      font-style: italic;
+    }
+    .top-badge {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .spell-input {
+      margin-top: 8px;
+    }
+    .current-player-label {
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .footer-note {
+      margin-top: 8px;
+      font-size: 0.7rem;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1>Магическая Дуэль</h1>
+      <div class="subtitle">Комедийная игра на двоих — идеально для одного телефона</div>
+
+      <div id="setup">
+        <div class="section-title">1. Настройка магов</div>
+        <div class="row">
+          <div>
+            <label>Имя мага 1</label>
+            <input id="p1-name" placeholder="Например, Громобой Пельмешкович" />
+          </div>
+          <div>
+            <label>Имя мага 2</label>
+            <input id="p2-name" placeholder="Например, Леди Котолапка" />
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="random-names">Случайные имена и школы</button>
+        <button class="btn" id="start-game">Начать дуэль</button>
+      </div>
+
+      <div id="game" style="display:none;">
+        <div class="section-title">2. Арена</div>
+        <div class="top-badge" id="arena-text">
+          Вы стоите на блестящей арене, над вами летает подозрительно квадратная луна.
+        </div>
+
+        <div class="players">
+          <div class="player-card" id="card-p1">
+            <div class="player-name" id="p1-name-label"></div>
+            <div class="player-school" id="p1-school-label"></div>
+            <div class="hp-bar-wrap">
+              <div class="hp-bar" id="p1-hp-bar"></div>
+            </div>
+            <div class="hp-text" id="p1-hp-text"></div>
+            <div class="turn-indicator" id="p1-turn">Ход</div>
+          </div>
+          <div class="player-card" id="card-p2">
+            <div class="player-name" id="p2-name-label"></div>
+            <div class="player-school" id="p2-school-label"></div>
+            <div class="hp-bar-wrap">
+              <div class="hp-bar" id="p2-hp-bar"></div>
+            </div>
+            <div class="hp-text" id="p2-hp-text"></div>
+            <div class="turn-indicator" id="p2-turn">Ход</div>
+          </div>
+        </div>
+
+        <div class="spell-input">
+          <div class="current-player-label" id="current-player-label"></div>
+          <label>Опиши своё заклинание</label>
+          <textarea id="spell-text" placeholder="Например: Призываю Боевой Пылесос, чтобы засосать мантию противника"></textarea>
+          <button class="btn" id="cast-btn">Колдануть!</button>
+          <button class="btn btn-danger" id="reset-btn">Сбросить игру</button>
+        </div>
+
+        <div class="section-title">3. Хроника позора</div>
+        <div class="log" id="log"></div>
+
+        <div class="footer-note">
+          Совет: читайте вслух как ведущий — так ещё смешнее.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const randomNames = [
+      "Громобой Пельмешкович",
+      "Леди Котолапка",
+      "Архимаг Пельмень IV",
+      "Сэр Булькозавр",
+      "Мадам Искорка-Из-Розетки",
+      "Барон Взрывчатый Чайник",
+      "Профессор Летающий Шкаф",
+      "Инквизитор Мокрых Носков"
+    ];
+    const randomSchools = [
+      "Магия бытовой техники",
+      "Магия尴尬ных пауз",
+      "Магия котов и шерсти",
+      "Магия забытых паролей",
+      "Магия пролитого кофе",
+      "Магия странных снов",
+      "Магия очередей в поликлинике",
+      "Магия автозамены"
+    ];
+    const randomArenas = [
+      "Вы стоите на блестящей арене, над вами летает подозрительно квадратная луна.",
+      "Арена выглядит как гигантская кухня, а трибуны — из говорящих чайников.",
+      "Вы сражаетесь на вершине огромной стопки пицц, которые медленно вращаются.",
+      "Пол арены — из пузырчатой плёнки. Каждый шаг звучит как аплодисменты.",
+      "Вас окружает библиотека, где каждая книга шепчет спойлеры к чужим жизням.",
+      "Арена — гигантский офис, а зрители — недовольные принтеры."
+    ];
+
+    const setupEl = document.getElementById("setup");
+    const gameEl = document.getElementById("game");
+    const p1NameInput = document.getElementById("p1-name");
+    const p2NameInput = document.getElementById("p2-name");
+    const randomNamesBtn = document.getElementById("random-names");
+    const startGameBtn = document.getElementById("start-game");
+    const arenaText = document.getElementById("arena-text");
+
+    const p1NameLabel = document.getElementById("p1-name-label");
+    const p2NameLabel = document.getElementById("p2-name-label");
+    const p1SchoolLabel = document.getElementById("p1-school-label");
+    const p2SchoolLabel = document.getElementById("p2-school-label");
+    const p1HpBar = document.getElementById("p1-hp-bar");
+    const p2HpBar = document.getElementById("p2-hp-bar");
+    const p1HpText = document.getElementById("p1-hp-text");
+    const p2HpText = document.getElementById("p2-hp-text");
+    const p1Turn = document.getElementById("p1-turn");
+    const p2Turn = document.getElementById("p2-turn");
+
+    const currentPlayerLabel = document.getElementById("current-player-label");
+    const spellText = document.getElementById("spell-text");
+    const castBtn = document.getElementById("cast-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const logEl = document.getElementById("log");
+
+    let state = {
+      p1: { name: "", school: "", hp: 10 },
+      p2: { name: "", school: "", hp: 10 },
+      current: 1,
+      gameOver: false
+    };
+
+    function randFrom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    randomNamesBtn.addEventListener("click", () => {
+      p1NameInput.value = randFrom(randomNames);
+      p2NameInput.value = randFrom(randomNames);
+    });
+
+    startGameBtn.addEventListener("click", () => {
+      const n1 = p1NameInput.value.trim() || randFrom(randomNames);
+      const n2 = p2NameInput.value.trim() || randFrom(randomNames);
+      const s1 = randFrom(randomSchools);
+      const s2 = randFrom(randomSchools);
+
+      state = {
+        p1: { name: n1, school: s1, hp: 10 },
+        p2: { name: n2, school: s2, hp: 10 },
+        current: 1,
+        gameOver: false
+      };
+
+      arenaText.textContent = randFrom(randomArenas);
+
+      p1NameLabel.textContent = n1;
+      p2NameLabel.textContent = n2;
+      p1SchoolLabel.textContent = s1;
+      p2SchoolLabel.textContent = s2;
+
+      updateHpUI();
+      updateTurnUI();
+      logEl.innerHTML = "";
+      addLog(`Судья: сегодня на арене встречаются ${n1} и ${n2}!`, true);
+
+      setupEl.style.display = "none";
+      gameEl.style.display = "block";
+      spellText.value = "";
+      spellText.focus();
+    });
+
+    function updateHpUI() {
+      const p1Percent = (state.p1.hp / 10) * 100;
+      const p2Percent = (state.p2.hp / 10) * 100;
+      p1HpBar.style.width = Math.max(0, p1Percent) + "%";
+      p2HpBar.style.width = Math.max(0, p2Percent) + "%";
+      p1HpText.textContent = `Здоровье: ${Math.max(0, state.p1.hp)} / 10`;
+      p2HpText.textContent = `Здоровье: ${Math.max(0, state.p2.hp)} / 10`;
+    }
+
+    function updateTurnUI() {
+      const current = state.current;
+      p1Turn.classList.toggle("active", current === 1);
+      p2Turn.classList.toggle("active", current === 2);
+      const name = current === 1 ? state.p1.name : state.p2.name;
+      currentPlayerLabel.textContent = `Ход мага: ${name}`;
+    }
+
+    function addLog(text, system = false) {
+      const div = document.createElement("div");
+      div.className = "log-entry" + (system ? " system" : "");
+      div.innerHTML = text;
+      logEl.prepend(div);
+    }
+
+    function castSpell() {
+      if (state.gameOver) return;
+      const raw = spellText.value.trim();
+      const spell = raw || "какое-то невнятное бормотание";
+
+      const caster = state.current === 1 ? state.p1 : state.p2;
+      const target = state.current === 1 ? state.p2 : state.p1;
+
+      const roll = Math.floor(Math.random() * 20) + 1;
+      let outcome, hpChangeCaster = 0, hpChangeTarget = 0, flavor;
+
+      if (roll >= 18) {
+        outcome = "критический успех";
+        hpChangeTarget = -3;
+        flavor = "Заклинание срабатывает настолько мощно, что зрители начинают аплодировать стоя и немного бояться.";
+      } else if (roll >= 12) {
+        outcome = "успех";
+        hpChangeTarget = -2;
+        flavor = "Магия срабатывает, пусть и с небольшим количеством искр и странных звуков.";
+      } else if (roll >= 5) {
+        outcome = "провал";
+        hpChangeCaster = -2;
+        flavor = "Заклинание оборачивается против тебя. Где-то вдалеке смеётся очень разочарованный единорог.";
+      } else {
+        outcome = "критический провал";
+        hpChangeCaster = -3;
+        flavor = "Это фиаско. На мгновение сама реальность ставит тебе дизлайк.";
+      }
+
+      caster.hp += hpChangeCaster;
+      target.hp += hpChangeTarget;
+
+      const dmgText = [];
+      if (hpChangeTarget < 0) {
+        dmgText.push(`${target.name} теряет ${Math.abs(hpChangeTarget)} HP!`);
+      }
+      if (hpChangeCaster < 0) {
+        dmgText.push(`${caster.name} теряет ${Math.abs(hpChangeCaster)} HP!`);
+      }
+
+      addLog(
+        `<strong>${caster.name}</strong> колдует: «${spell}»<br>
+        Результат: <strong>${outcome}</strong> (бросок ${roll})<br>
+        ${flavor}<br>
+        ${dmgText.join(" ")}`
+      );
+
+      updateHpUI();
+
+      if (state.p1.hp <= 0 || state.p2.hp <= 0) {
+        state.gameOver = true;
+        let winner, loser;
+        if (state.p1.hp <= 0 && state.p2.hp <= 0) {
+          addLog("Оба мага одновременно достигают просветления через позор. Ничья, но очень громкая.", true);
+        } else {
+          if (state.p1.hp <= 0) {
+            winner = state.p2;
+            loser = state.p1;
+          } else {
+            winner = state.p1;
+            loser = state.p2;
+          }
+          addLog(
+            `Судья: маг <strong>${winner.name}</strong> побеждает!<br>
+             А <strong>${loser.name}</strong> официально получает титул Верховного Клоуна Магии.`,
+            true
+          );
+        }
+        return;
+      }
+
+      state.current = state.current === 1 ? 2 : 1;
+      updateTurnUI();
+      spellText.value = "";
+      spellText.focus();
+    }
+
+    castBtn.addEventListener("click", castSpell);
+    spellText.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        castSpell();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      setupEl.style.display = "block";
+      gameEl.style.display = "none";
+      p1NameInput.value = "";
+      p2NameInput.value = "";
+    });
+  </script>
+</body>
+</html>
+
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello World!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html>
